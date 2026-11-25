@@ -64,9 +64,9 @@ public class EmailService {
         try {
             MimeMessage msg = mailSender.createMimeMessage();
             MimeMessageHelper h = new MimeMessageHelper(msg, true, "UTF-8");
-            h.setFrom(props.mail().from(), "CA Achou?");
+            h.setFrom(props.mail().from(), "CAchou?");
             h.setTo(usuario.getEmail());
-            h.setSubject("CA Achou? - código para redefinir sua senha");
+            h.setSubject("CAchou? - código para redefinir sua senha");
             h.setText(texto(usuario.getNome(), codigo, validadeMinutos), html(usuario.getNome(), codigo, validadeMinutos));
             mailSender.send(msg);
             log.info("E-mail de recuperação enviado para o RM {}.", usuario.getRm());
@@ -80,7 +80,7 @@ public class EmailService {
 
     private static String texto(String nome, String codigo, int minutos) {
         return "Olá, " + nome + "!\n\n"
-                + "Seu código para redefinir a senha do CA Achou? é: " + codigo + "\n"
+                + "Seu código para redefinir a senha do CAchou? é: " + codigo + "\n"
                 + "Ele vale por " + minutos + " minutos.\n\n"
                 + "Se você não pediu a redefinição, ignore esta mensagem.";
     }
@@ -88,7 +88,7 @@ public class EmailService {
     private static String html(String nome, String codigo, int minutos) {
         return """
                 <div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:auto;color:#1b3057">
-                  <h2 style="margin:0 0 12px">CA Achou?</h2>
+                  <h2 style="margin:0 0 12px">CAchou?</h2>
                   <p>Olá, %s!</p>
                   <p>Use o código abaixo para redefinir sua senha:</p>
                   <p style="font-size:32px;font-weight:bold;letter-spacing:8px;text-align:center;color:#e00008;background:#f1f4fa;border-radius:8px;padding:14px">%s</p>
