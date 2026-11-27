@@ -10,8 +10,8 @@ spring:
     name: ca-achou
 
   datasource:
-    url: jdbc:postgresql://db.yahbgavtciohgncpssbk.supabase.co:5432/postgres
-    username: ${ACHOU_DB_USER:postgres}
+    url: jdbc:postgresql://aws-1-us-east-2.pooler.supabase.com:5432/postgres
+    username: ${ACHOU_DB_USER:postgres.yahbgavtciohgncpssbk}
     password: ${ACHOU_DB_PASSWORD}
     hikari:
       maximum-pool-size: ${ACHOU_DB_POOL_SIZE:5}
