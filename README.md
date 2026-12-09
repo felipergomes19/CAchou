@@ -1,4 +1,4 @@
-# 🔎 CA Achou? — Achados e Perdidos
+# 🔎 CA Achou? — Achados e Perdidos!
 
 **Sistema de Achados e Perdidos da ETEC Professor Camargo Aranha**
 
