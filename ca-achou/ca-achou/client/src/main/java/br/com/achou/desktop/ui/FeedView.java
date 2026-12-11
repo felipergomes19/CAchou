@@ -114,8 +114,6 @@ public final class FeedView extends ScrollPane {
 
     /** "Ver todos os perdidos" da barra lateral: marca o filtro "Perdidos" (que recarrega a lista). */
     private void mostrarSoPerdidos() {
-        ((ToggleButton) tiposBox.getChildren().get(1)).setSelected(true);
-        setVvalue(0);
     }
 
     // ------------------------------------------------------------ construção
@@ -147,7 +145,7 @@ public final class FeedView extends ScrollPane {
             carregar(true);
         });
         tiposBox = tipos;
-        HBox linha = new HBox(12, campo, tipos);
+        HBox linha = new HBox(12, campo);
         linha.setAlignment(Pos.CENTER_LEFT);
 
         somenteAbertos.getStyleClass().add("muted");
