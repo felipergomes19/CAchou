@@ -18,7 +18,7 @@ eas login
 eas init            # vincula o projeto à sua conta Expo (grava o projectId no app.json)
 eas build -p android --profile preview
 ```
-No fim sai um link para baixar o `.apk`; é só enviar para as pessoas instalarem.
+No fim sai um link para baixar o `.apk`; é só enviar para as pessoas instalarem..
 
 Opção B — pelo GitHub: crie o segredo `EXPO_TOKEN`, faça o `eas init` uma vez localmente (e dê commit no app.json)
 e rode **Actions > Mobile APK > Run workflow**.
