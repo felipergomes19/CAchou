@@ -77,6 +77,11 @@ public final class MensagensView extends HBox {
         ajustar();
     }
 
+    /** Busca já as mensagens novas da conversa aberta (botão "Atualizar"); sem conversa aberta não faz nada. */
+    public void atualizar() {
+        if (painel != null) painel.atualizar();
+    }
+
     private void fechar() {
         if (painel != null) painel.parar();
         painel = null;

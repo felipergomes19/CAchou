@@ -1,5 +1,6 @@
 package br.com.achou.desktop.ui;
 
+import br.com.achou.desktop.util.Async;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -8,6 +9,8 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
+
+import java.util.function.Consumer;
 
 /** Casca do app logado: cabeçalho com navegação + páginas (Início, Mensagens, Perfil, Ajustes). */
 public final class MainView extends BorderPane {
@@ -68,6 +71,21 @@ public final class MainView extends BorderPane {
         if (alvo == navAjustes) ajustes.atualizar();
     }
 
+    /**
+     * Botão "Atualizar": busca de novo no servidor tudo o que a tela mostra. {@code terminei} é chamado quando a
+     * lista de publicações termina de carregar (as demais buscas seguem em segundo plano e se redesenham sozinhas).
+     */
+    private void atualizarTudo(Consumer<Boolean> terminei) {
+        ChatHub.atualizar();                                  // conversas, selo de não lidas e "Contato direto"
+        if (mensagens.isVisible()) mensagens.atualizar();     // mensagens novas da conversa aberta
+        Async.run(Ctx.api::me, u -> {                         // nome, turma e foto (quem ouve Ctx.usuario se redesenha)
+            if (Ctx.usuario.get() != null) Ctx.usuario.set(u); // a pessoa pode ter saído enquanto a resposta vinha
+        }, t -> { });
+        if (perfil.isVisible()) perfil.atualizar();           // estatísticas do perfil
+        if (ajustes.isVisible()) ajustes.atualizar();         // histórico de publicações
+        feed.atualizar(terminei);                             // publicações e "Perdidos" da barra lateral
+    }
+
     private VBox cabecalho() {
         Label nome = Ui.texto("Achou?", "brand-title");
         Label sub = Ui.texto("Etec Camargo Aranha", "brand-sub");
@@ -109,8 +127,11 @@ public final class MainView extends BorderPane {
 
         StackPane.setAlignment(seloNav, Pos.TOP_RIGHT);
         StackPane.setMargin(seloNav, new Insets(4, 2, 0, 0));
-        HBox nav = new HBox(4, navInicio, new StackPane(navMensagens, seloNav), navPerfil, navAjustes);
+        // "Atualizar" fica no canto direito da barra de navegação (só existe no desktop; no celular puxa-se a lista)
+        HBox nav = new HBox(4, navInicio, new StackPane(navMensagens, seloNav), navPerfil, navAjustes,
+                Ui.espaco(), new BotaoAtualizar(this::atualizarTudo));
         nav.getStyleClass().add("nav");
+        nav.setAlignment(Pos.CENTER_LEFT);
 
         VBox v = new VBox(barra, nav);
         v.getStyleClass().add("header");

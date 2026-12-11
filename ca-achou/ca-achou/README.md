@@ -58,6 +58,7 @@ Testes do backend: `cd backend && mvn test`.
   lado a lado; em janelas estreitas e no celular tudo vira coluna única (abas embaixo no celular). A janela do desktop aceita a partir de 700 px.
 - **Design**: mesma paleta (`#1b3057`, `#e00008`, `#8099c8`), logotipo da lupa e tipografia itálica; cartões com sombras suaves,
   ícones vetoriais, chips de filtro com rolagem, tela de entrada em duas colunas, avisos (toasts), paginação do feed.
+- **Botão Atualizar (só no desktop)**: no canto direito da barra de navegação do cliente JavaFX. Busca de novo, de uma vez, as publicações (mantendo busca e filtros), "Perdidos" e "Contato direto" da barra lateral, conversas e selo de não lidas, mensagens da conversa aberta e os dados do usuário. O ícone gira enquanto carrega e um aviso confirma no fim. No celular ele não existe: a lista se atualiza puxando para baixo.
 
 ## Configuração (variáveis de ambiente do backend)
 

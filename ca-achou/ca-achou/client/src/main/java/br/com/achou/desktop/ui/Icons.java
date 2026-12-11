@@ -29,14 +29,15 @@ public final class Icons {
             Map.entry("bell", "M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9 M13.73 21a2 2 0 0 1-3.46 0"),
             Map.entry("send", "M22 2L11 13 M22 2l-7 20-4-9-9-4 20-7z"),
             Map.entry("arrow-left", "M19 12H5 M12 19l-7-7 7-7"),
-            Map.entry("arrow-right", "M5 12h14 M12 5l7 7-7 7")
+            Map.entry("arrow-right", "M5 12h14 M12 5l7 7-7 7"),
+            Map.entry("refresh", "M23 4v6h-6 M1 20v-6h6 M3.51 9a9 9 0 0 1 14.85-3.36L23 10 M1 14l4.64 4.36A9 9 0 0 0 20.49 15")
     );
 
     private Icons() {}
 
     /**
      * @param nome   nome do ícone (home, user, settings, search, plus, pin, tag, message, check, trash,
-     *               camera, image, logout, lock, mail, x, bell, send, arrow-left, arrow-right)
+     *               camera, image, logout, lock, mail, x, bell, send, arrow-left, arrow-right, refresh)
      * @param tamanho lado em pixels
      * @param cor    classe CSS de cor: "icon-ink" (padrão), "icon-white", "icon-mute", "icon-red"
      */

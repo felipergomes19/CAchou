@@ -158,6 +158,11 @@ final class ChatPanel extends BorderPane {
         relogio.stop();
     }
 
+    /** Busca as mensagens novas agora, sem esperar o próximo ciclo de 4 s (botão "Atualizar"). */
+    void atualizar() {
+        buscar();
+    }
+
     // ------------------------------------------------------------ dados
 
     private void preencherCabecalho(Dtos.Conversa c) {

@@ -11,6 +11,7 @@ import javafx.scene.layout.*;
 import javafx.util.Duration;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Página inicial: hero, busca, filtros (tipo, categoria, subtipo) e lista paginada de publicações. */
 public final class FeedView extends ScrollPane {
@@ -34,6 +35,7 @@ public final class FeedView extends ScrollPane {
     private String subcategoria;  // null = todas
     private int pagina;
     private int geracao;          // descarta respostas antigas quando o filtro muda
+    private Consumer<Boolean> aoTerminarCarga; // quem pediu a atualização pelo botão "Atualizar" (ou null)
     private List<Dtos.Categoria> catalogo = List.of();
     private final PauseTransition debounce = new PauseTransition(Duration.millis(300));
 
@@ -86,6 +88,21 @@ public final class FeedView extends ScrollPane {
     public void recarregar() {
         carregar(true);
         lateral.atualizarPerdidos();
+    }
+
+    /**
+     * Botão "Atualizar": recarrega do início (mantendo busca e filtros) e avisa quando a lista terminar de
+     * carregar: {@code true} se deu certo, {@code false} se falhou (o erro já aparece em um aviso).
+     */
+    public void atualizar(Consumer<Boolean> aoTerminar) {
+        aoTerminarCarga = aoTerminar;
+        recarregar();
+    }
+
+    private void terminouCarga(boolean deuCerto) {
+        Consumer<Boolean> aviso = aoTerminarCarga;
+        aoTerminarCarga = null;
+        if (aviso != null) aviso.accept(deuCerto);
     }
 
     private void ajustarLargura(double largura) {
@@ -236,9 +253,13 @@ public final class FeedView extends ScrollPane {
             maisBtn.setVisible(temMais);
             maisBtn.setDisable(false);
             pagina = res.pagina() + 1;
+            terminouCarga(true);
         }, t -> {
             maisBtn.setDisable(false);
-            if (minhaGeracao == geracao) Ctx.erro(t);
+            if (minhaGeracao == geracao) {
+                Ctx.erro(t);
+                terminouCarga(false);
+            }
         });
     }
 
