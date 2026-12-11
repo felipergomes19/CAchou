@@ -21,7 +21,7 @@ O sistema foi desenvolvido em **Java 21**, utilizando Maven em uma estrutura *mu
 
 - **Java 21** — Linguagem principal.
 - **Maven** — Gerenciamento de dependências.
-- **Spring Boot 3** — Estruturação do backend.
+- **Spring Boot** — Estruturação do backend.
 - **Spring Data JPA / Hibernate** — Persistência de dados.
 - **Spring Security + JWT** — Autenticação e segurança.
 - **PostgreSQL** — Banco de dados principal.
