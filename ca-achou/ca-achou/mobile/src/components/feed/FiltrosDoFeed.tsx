@@ -51,13 +51,6 @@ export function FiltrosDoFeed({ filtro, mudar, textoBusca, setTextoBusca, catego
         />
       </View>
 
-      {/* Todos / Perdidos / Achados */}
-      <Segmentado
-        opcoes={TIPOS.map((t) => t.rotulo)}
-        indice={indiceDoTipo}
-        onChange={(i) => mudar({ tipo: TIPOS[i].valor })}
-      />
-
       {/* caixinha "Ocultar já devolvidos" */}
       <Pressable
         onPress={() => mudar({ somenteAbertos: !filtro.somenteAbertos })}
