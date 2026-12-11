@@ -325,4 +325,4 @@ Projeto desenvolvido no contexto acadêmico da **ETEC Professor Camargo Aranha**
 
 **CA Achou? — Achados e Perdidos**
 
-*Tecnologia, organização e praticidade para a comunidade escolar.*
+*Tecnologia, organização e praticidade para a comunidade escolar da camargo.*
