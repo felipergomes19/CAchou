@@ -33,9 +33,18 @@ Testes do backend: `cd backend && mvn test`.
 
 - **Backend Java**: tudo que ficava no `localStorage` (usuários, posts, comentários, fotos) agora está no banco via API.
   Senhas com BCrypt, sessão por JWT (12 h), fotos gravadas **no banco** (tabela `arquivos`), validação do tipo real da imagem.
-- **Login por RM** (não usa e-mail). **Cadastro**: nome, sobrenome, RM, e-mail (só para contato/recuperação), curso, ano, **turno** (Manhã, Tarde, Noite ou Integral), senha.
+- **Login por RM** (não usa e-mail). **Cadastro**: nome, sobrenome, RM, e-mail (só para contato/recuperação), curso, ano (1º ao 3º), **turno** (Manhã, Tarde ou Noite), senha.
   O turno aparece no Perfil e pode ser editado lá. Contas antigas, sem turno, mostram "Turno não informado" e precisam escolher ao salvar o perfil.
   Edite a lista em `backend/.../domain/Turno.java` (e no espelho `Dtos.Turno` do cliente).
+  O turno "Integral" e o 4º ano foram removidos: contas antigas que tinham um deles ainda entram normalmente
+  (aparecem como "Turno não informado" / sem ano escolhido) e escolhem os novos valores ao salvar o perfil.
+- **Conversas entre quem perdeu e quem achou**: em cada publicação, quem viu o item toca em **"Eu vi!"** (anúncio de perdido)
+  ou **"É meu!"** (anúncio de achado) e abre um chat privado com o dono do anúncio. Existe uma conversa por publicação e
+  interessado; só os dois participantes enxergam as mensagens (até 500 caracteres) e o RM/e-mail nunca é exposto.
+  A aba **Mensagens** lista as conversas com selo de não lidas (sino no cabeçalho). Os comentários públicos continuam.
+  O chat usa consulta periódica (polling): lista/selo a cada ~15 s e conversa aberta a cada ~4 s.
+  Conversas já abertas continuam após o item ser devolvido, mas ninguém abre conversa nova; ao excluir a publicação,
+  as conversas dela são apagadas.
 - **Esqueci minha senha**: o aluno informa o RM → recebe um código de 6 dígitos no e-mail cadastrado (vale 15 min,
   máx. 5 tentativas, guardado só como hash) → define a nova senha. A resposta não revela se o RM existe.
 - **Categorias e tipos de item** (filtro no feed e campo obrigatório ao publicar): Eletrônicos (fones, celular, carregador…),
@@ -44,6 +53,9 @@ Testes do backend: `cd backend && mvn test`.
   Edite a lista em `backend/.../domain/Categoria.java`.
 - **Ajustes**: foto de perfil (escolher/trocar/remover, recorte quadrado automático) e nome + sobrenome + turma exibidos;
   também no cabeçalho, no Perfil e em cada publicação/comentário. Temas Automático / Claro / Escuro / Preto OLED mantidos.
+- **Layout responsivo**: no cliente desktop (JavaFX) e no app (Expo, que também roda no navegador/tablet) o conteúdo aproveita a largura:
+  janelas largas ganham a barra lateral do feed ("Contato direto" e "Perdidos"), Perfil e Ajustes em duas colunas e Mensagens com lista + conversa
+  lado a lado; em janelas estreitas e no celular tudo vira coluna única (abas embaixo no celular). A janela do desktop aceita a partir de 700 px.
 - **Design**: mesma paleta (`#1b3057`, `#e00008`, `#8099c8`), logotipo da lupa e tipografia itálica; cartões com sombras suaves,
   ícones vetoriais, chips de filtro com rolagem, tela de entrada em duas colunas, avisos (toasts), paginação do feed.
 
@@ -107,6 +119,8 @@ GET/PUT /api/me   PUT /api/me/senha   PUT/DELETE /api/me/foto   GET /api/me/esta
 GET /api/publicacoes?tipo=&categoria=&subcategoria=&q=&somenteAbertos=&minhas=&pagina=&tamanho=
 POST /api/publicacoes   PUT /api/publicacoes/{id}/foto   PATCH /api/publicacoes/{id}/devolvido   DELETE /api/publicacoes/{id}
 GET/POST /api/publicacoes/{id}/comentarios        GET /api/arquivos/{nome}  (fotos, exige login)
+GET /api/conversas   POST /api/conversas {publicacaoId, texto?}   GET /api/conversas/nao-lidas   GET /api/conversas/{id}
+GET /api/conversas/{id}/mensagens?depois=   POST /api/conversas/{id}/mensagens {texto}
 ```
 
 ## Observações / próximos passos

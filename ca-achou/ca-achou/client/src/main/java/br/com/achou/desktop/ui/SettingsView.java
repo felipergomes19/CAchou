@@ -23,8 +23,11 @@ public final class SettingsView extends ScrollPane {
     private String histTipo = "PERDI";
 
     public SettingsView() {
-        conteudo.setMaxWidth(820);
-        conteudo.getChildren().addAll(Ui.texto("Configurações", "title-lg"), caixaConta(), caixaTema(), caixaSenha(), caixaHistorico());
+        conteudo.setMaxWidth(1760);
+        // janelas largas: conta, tema e senha à esquerda; histórico de publicações à direita
+        VBox esquerda = new VBox(18, caixaConta(), caixaTema(), caixaSenha());
+        conteudo.getChildren().addAll(Ui.texto("Configurações", "title-lg"),
+                Ui.duasColunas(this, 1000, esquerda, caixaHistorico()));
         StackPane suporte = new StackPane(conteudo);
         suporte.setAlignment(Pos.TOP_CENTER);
         suporte.setPadding(new javafx.geometry.Insets(22, 24, 40, 24));
@@ -179,6 +182,8 @@ public final class SettingsView extends ScrollPane {
         VBox info = new VBox(1, Ui.texto(p.titulo(), "post-author"),
                 Ui.texto(p.local() + " · " + p.categoriaRotulo() + " · " + Fmt.ago(p.criadoEm()), "muted", "small"));
         HBox.setHgrow(info, Priority.ALWAYS);
+        info.setMinWidth(0); // na coluna estreita, quem encolhe (com "…") é o título, não os botões
+        status.setMinWidth(Region.USE_PREF_SIZE);
 
         HBox h = new HBox(10, info, status);
         h.getStyleClass().add("hist-row");
@@ -186,6 +191,7 @@ public final class SettingsView extends ScrollPane {
         if (!p.devolvido()) {
             Button concluir = Ui.botao("Concluir", "ghost", null, null);
             concluir.getStyleClass().add("btn-small");
+            concluir.setMinWidth(Region.USE_PREF_SIZE);
             concluir.setOnAction(e -> Async.run(() -> Ctx.api.marcarDevolvido(p.id()), r -> {
                 carregarHistorico();
                 Ctx.atualizarFeed.run();
@@ -194,6 +200,7 @@ public final class SettingsView extends ScrollPane {
         }
         Button excluir = Ui.botao("Excluir", "danger", null, null);
         excluir.getStyleClass().add("btn-small");
+        excluir.setMinWidth(Region.USE_PREF_SIZE);
         excluir.setOnAction(e -> {
             if (!Ui.confirmar("Excluir publicação", "Excluir \"" + p.titulo() + "\"?", "Excluir")) return;
             Async.run(() -> {

@@ -4,8 +4,7 @@ package br.com.achou.api.domain;
 public enum Turno {
     MANHA("Manhã"),
     TARDE("Tarde"),
-    NOITE("Noite"),
-    INTEGRAL("Integral");
+    NOITE("Noite");
 
     private final String rotulo;
 

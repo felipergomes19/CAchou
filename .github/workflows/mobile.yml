@@ -1,0 +1,25 @@
+# Gera o APK do Android na nuvem da Expo (EAS). Precisa do segredo EXPO_TOKEN
+# (expo.dev > Account settings > Access tokens) em Settings > Secrets and variables > Actions.
+name: Mobile APK
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ca-achou/ca-achou/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ca-achou/ca-achou/mobile/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - run: eas build --platform android --profile preview --non-interactive

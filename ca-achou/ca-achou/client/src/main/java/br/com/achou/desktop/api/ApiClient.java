@@ -146,6 +146,39 @@ public final class ApiClient {
                 Dtos.Comentario.class);
     }
 
+    // ================= Conversas (chat) =================
+
+    public List<Dtos.Conversa> conversas() {
+        return chamar("GET", "/api/conversas", null, new TypeReference<List<Dtos.Conversa>>() {});
+    }
+
+    /** Cria a conversa sobre a publicação (ou devolve a que já existe). {@code texto} é opcional (1ª mensagem). */
+    public Dtos.Conversa iniciarConversa(long publicacaoId, String texto) {
+        Object corpo = texto == null || texto.isBlank()
+                ? Map.of("publicacaoId", publicacaoId)
+                : Map.of("publicacaoId", publicacaoId, "texto", texto);
+        return chamar("POST", "/api/conversas", corpo, Dtos.Conversa.class);
+    }
+
+    public Dtos.Conversa conversa(long id) {
+        return chamar("GET", "/api/conversas/" + id, null, Dtos.Conversa.class);
+    }
+
+    /** Mensagens em ordem cronológica; {@code depois} > 0 traz só as de id maior (usado no polling). Marca como lidas. */
+    public List<Dtos.ChatMensagem> mensagens(long conversaId, long depois) {
+        return chamar("GET", "/api/conversas/" + conversaId + "/mensagens" + (depois > 0 ? "?depois=" + depois : ""), null,
+                new TypeReference<List<Dtos.ChatMensagem>>() {});
+    }
+
+    public Dtos.ChatMensagem enviarMensagem(long conversaId, String texto) {
+        return chamar("POST", "/api/conversas/" + conversaId + "/mensagens", Map.of("texto", texto),
+                Dtos.ChatMensagem.class);
+    }
+
+    public Dtos.NaoLidas naoLidas() {
+        return chamar("GET", "/api/conversas/nao-lidas", null, Dtos.NaoLidas.class);
+    }
+
     /** Baixa uma foto (caminho relativo devolvido pela API, ex.: /api/arquivos/xxxx.jpg). */
     public byte[] baixar(String caminho) {
         byte[] dados = enviar(req(caminho).GET().build(), b -> b);

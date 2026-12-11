@@ -1,20 +1,25 @@
 package br.com.achou.desktop.ui;
 
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 
-/** Casca do app logado: cabeçalho com navegação + páginas (Início, Perfil, Ajustes). */
+/** Casca do app logado: cabeçalho com navegação + páginas (Início, Mensagens, Perfil, Ajustes). */
 public final class MainView extends BorderPane {
 
     private final FeedView feed = new FeedView();
     private final ProfileView perfil = new ProfileView();
     private final SettingsView ajustes = new SettingsView();
-    private final StackPane paginas = new StackPane(feed, perfil, ajustes);
+    private final MensagensView mensagens = new MensagensView();
+    private final StackPane paginas = new StackPane(feed, mensagens, perfil, ajustes);
     private final ToggleButton navInicio = nav("Início", "home");
+    private final ToggleButton navMensagens = nav("Mensagens", "message");
+    private final Label seloNav = ChatHub.selo(0);
     private final ToggleButton navPerfil = nav("Perfil", "user");
     private final ToggleButton navAjustes = nav("Ajustes", "settings");
 
@@ -23,26 +28,37 @@ public final class MainView extends BorderPane {
         setCenter(paginas);
         setBottom(rodape());
 
+        mensagens.setMaxWidth(1760);
+        StackPane.setAlignment(mensagens, Pos.TOP_CENTER);
+
         ToggleGroup g = new ToggleGroup();
-        for (ToggleButton b : new ToggleButton[]{navInicio, navPerfil, navAjustes}) b.setToggleGroup(g);
+        for (ToggleButton b : new ToggleButton[]{navInicio, navMensagens, navPerfil, navAjustes}) b.setToggleGroup(g);
         g.selectedToggleProperty().addListener((o, a, n) -> {
             if (n == null) a.setSelected(true);
-            else irPara(n == navInicio ? "inicio" : n == navPerfil ? "perfil" : "ajustes");
+            else irPara(n == navInicio ? "inicio" : n == navMensagens ? "mensagens" : n == navPerfil ? "perfil" : "ajustes");
         });
         Ctx.irPara = this::irPara;
         Ctx.atualizarFeed = feed::recarregar;
+        Ctx.abrirConversa = (id, sugestao) -> {
+            irPara("mensagens");
+            mensagens.abrir(id, sugestao);
+        };
+        ChatHub.iniciar(); // consulta as conversas e o total de não lidas enquanto o app está aberto
         irPara("inicio");
     }
 
     private void irPara(String pagina) {
         feed.setVisible("inicio".equals(pagina));
+        mensagens.setVisible("mensagens".equals(pagina));
         perfil.setVisible("perfil".equals(pagina));
         ajustes.setVisible("ajustes".equals(pagina));
         feed.setManaged(feed.isVisible());
+        mensagens.setManaged(mensagens.isVisible());
         perfil.setManaged(perfil.isVisible());
         ajustes.setManaged(ajustes.isVisible());
 
         ToggleButton alvo = switch (pagina) {
+            case "mensagens" -> navMensagens;
             case "perfil" -> navPerfil;
             case "ajustes" -> navAjustes;
             default -> navInicio;
@@ -72,11 +88,28 @@ public final class MainView extends BorderPane {
         var novo = Ui.botao("Postar item", "primary", "plus", () -> PostDialog.abrir("perdi"));
         var sair = Ui.botao("Sair", "header", null, Ctx::sair);
 
-        HBox barra = new HBox(14, marca, Ui.espaco(), quem, sair, novo);
+        // sino: leva para as mensagens e mostra quantas ainda não foram lidas
+        Button sino = new Button();
+        sino.getStyleClass().add("bell-btn");
+        sino.setGraphic(Icons.de("bell", 20, "icon-white"));
+        sino.setOnAction(e -> irPara("mensagens"));
+        Label seloSino = ChatHub.selo(0);
+        seloSino.setMouseTransparent(true);
+        StackPane.setAlignment(seloSino, Pos.TOP_RIGHT);
+        StackPane sinoComSelo = new StackPane(sino, seloSino);
+        seloNav.setMouseTransparent(true);
+        ChatHub.naoLidas.addListener((o, a, n) -> {
+            ChatHub.definirSelo(seloSino, n.intValue());
+            ChatHub.definirSelo(seloNav, n.intValue());
+        });
+
+        HBox barra = new HBox(14, marca, Ui.espaco(), quem, sinoComSelo, sair, novo);
         barra.getStyleClass().add("header-bar");
         barra.setAlignment(Pos.CENTER);
 
-        HBox nav = new HBox(4, navInicio, navPerfil, navAjustes);
+        StackPane.setAlignment(seloNav, Pos.TOP_RIGHT);
+        StackPane.setMargin(seloNav, new Insets(4, 2, 0, 0));
+        HBox nav = new HBox(4, navInicio, new StackPane(navMensagens, seloNav), navPerfil, navAjustes);
         nav.getStyleClass().add("nav");
 
         VBox v = new VBox(barra, nav);

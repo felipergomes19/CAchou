@@ -18,7 +18,7 @@ public final class ProfileView extends ScrollPane {
     private final VBox conteudo = new VBox(18);
 
     public ProfileView() {
-        conteudo.setMaxWidth(820);
+        conteudo.setMaxWidth(1760);
         StackPane suporte = new StackPane(conteudo);
         suporte.setAlignment(Pos.TOP_CENTER);
         suporte.setPadding(new javafx.geometry.Insets(22, 24, 40, 24));
@@ -45,7 +45,9 @@ public final class ProfileView extends ScrollPane {
         topo.setAlignment(Pos.CENTER_LEFT);
 
         HBox stats = new HBox(10);
-        conteudo.getChildren().addAll(topo, stats, editar(u));
+        // janelas largas: identidade e estatísticas à esquerda, formulário de edição à direita
+        VBox identidade = new VBox(18, topo, stats);
+        conteudo.getChildren().add(Ui.duasColunas(this, 1000, identidade, editar(u)));
         Async.run(Ctx.api::estatisticas, e -> {
             stats.getChildren().setAll(
                     stat(e.publicacoes(), "Publicações"), stat(e.perdidos(), "Perdidos"),
@@ -83,8 +85,10 @@ public final class ProfileView extends ScrollPane {
             curso.getEditor().setText(atual);
         }, t -> { });
         ComboBox<Integer> ano = new ComboBox<>();
-        ano.getItems().addAll(1, 2, 3, 4);
-        ano.setValue(u.ano());
+        ano.getItems().addAll(1, 2, 3);
+        // contas antigas com 4º ano: o campo começa vazio e a pessoa escolhe ao salvar
+        ano.setPromptText("Selecione");
+        if (u.ano() >= 1 && u.ano() <= 3) ano.setValue(u.ano());
         ano.setConverter(new javafx.util.StringConverter<>() {
             @Override public String toString(Integer i) { return i == null ? "" : i + "º ano"; }
             @Override public Integer fromString(String s) { return null; }
@@ -99,6 +103,8 @@ public final class ProfileView extends ScrollPane {
 
         HBox l1 = dois(Ui.campo("Nome", nome), Ui.campo("Sobrenome", sobrenome));
         VBox cCurso = Ui.campo("Curso", curso);
+        ano.setMinWidth(120);   // na coluna estreita o valor escolhido não pode ficar cortado
+        turno.setMinWidth(130);
         VBox cAno = Ui.campo("Ano", ano);
         VBox cTurno = Ui.campo("Turno", turno);
         HBox.setHgrow(cCurso, Priority.ALWAYS);

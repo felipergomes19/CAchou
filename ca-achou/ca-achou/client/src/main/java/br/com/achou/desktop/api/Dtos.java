@@ -49,6 +49,18 @@ public final class Dtos {
 
     public record Mensagem(String mensagem) {}
 
+    // ----- chat (conversa entre quem perdeu e quem achou um item) -----
+    /** Resumo da publicação a que a conversa se refere. */
+    public record PublicacaoResumo(Long id, String tipo, String titulo, String fotoUrl, boolean devolvido, boolean minha) {}
+
+    /** {@code outro} é sempre a OUTRA pessoa da conversa (nunca eu). {@code naoLidas}: mensagens dele que ainda não li. */
+    public record Conversa(Long id, PublicacaoResumo publicacao, Autor outro, String ultimaMensagem,
+                           boolean ultimaMinha, Instant atualizadoEm, long naoLidas) {}
+
+    public record ChatMensagem(Long id, Long autorId, String texto, Instant criadoEm, boolean minha) {}
+
+    public record NaoLidas(long total) {}
+
     // ----- requisições -----
     public record Cadastro(String nome, String sobrenome, String rm, String email, String curso, int ano,
                            Turno turno, String senha) {}

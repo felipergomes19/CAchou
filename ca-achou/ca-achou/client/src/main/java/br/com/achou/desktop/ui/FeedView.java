@@ -17,7 +17,7 @@ public final class FeedView extends ScrollPane {
 
     private static final int TAMANHO_PAGINA = 10;
 
-    private final VBox lista = new VBox(18);
+    private final Grade lista = new Grade();
     private final HBox categoriasBox = new HBox(8);
     private final HBox subcategoriasBox = new HBox(8);
     private final ScrollPane categoriasScroll = new ScrollPane(categoriasBox);
@@ -26,6 +26,8 @@ public final class FeedView extends ScrollPane {
     private final Label contador = Ui.texto("", "muted", "small");
     private final TextField busca = Ui.entrada("Buscar por mochila, garrafa, chave, casaco...");
     private final CheckBox somenteAbertos = new CheckBox("Ocultar já devolvidos");
+    private HBox tiposBox;
+    private final Lateral lateral = new Lateral(this::mostrarSoPerdidos);
 
     private String tipo;          // null = todos
     private String categoria;     // null = todas
@@ -37,11 +39,21 @@ public final class FeedView extends ScrollPane {
 
     public FeedView() {
         VBox raiz = new VBox(16);
-        raiz.setMaxWidth(820);
+        raiz.setMinWidth(0);
+        raiz.setMaxWidth(Double.MAX_VALUE);
         raiz.getChildren().addAll(hero(), ferramentas(), categoriasScroll, subScroll, contador, lista, maisBtn);
         raiz.setAlignment(Pos.TOP_CENTER);
+        HBox.setHgrow(raiz, Priority.ALWAYS);
 
-        StackPane suporte = new StackPane(raiz);
+        // janelas largas: o feed ganha a barra lateral (Contato direto + Perdidos); nas estreitas ela some
+        HBox corpo = new HBox(20, raiz, lateral);
+        corpo.setMaxWidth(1880);
+        corpo.setAlignment(Pos.TOP_CENTER);
+        // janelas largas aproveitam as laterais: barra lateral a partir de 1040 px e publicações em 2 (ou 3) colunas
+        widthProperty().addListener((o, a, b) -> ajustarLargura(b.doubleValue()));
+        ajustarLargura(0);
+
+        StackPane suporte = new StackPane(corpo);
         suporte.setAlignment(Pos.TOP_CENTER);
         suporte.setPadding(new Insets(22, 24, 40, 24));
         setContent(suporte);
@@ -73,6 +85,20 @@ public final class FeedView extends ScrollPane {
     /** Recarrega do início (chamado após criar/alterar publicações). */
     public void recarregar() {
         carregar(true);
+        lateral.atualizarPerdidos();
+    }
+
+    private void ajustarLargura(double largura) {
+        boolean mostrar = largura >= 1040;
+        lateral.setVisible(mostrar);
+        lateral.setManaged(mostrar);
+        lista.colunas(largura >= 2400 ? 3 : largura >= 1600 ? 2 : 1);
+    }
+
+    /** "Ver todos os perdidos" da barra lateral: marca o filtro "Perdidos" (que recarrega a lista). */
+    private void mostrarSoPerdidos() {
+        ((ToggleButton) tiposBox.getChildren().get(1)).setSelected(true);
+        setVvalue(0);
     }
 
     // ------------------------------------------------------------ construção
@@ -103,6 +129,7 @@ public final class FeedView extends ScrollPane {
             tipo = i == 0 ? null : i == 1 ? "PERDI" : "ACHEI";
             carregar(true);
         });
+        tiposBox = tipos;
         HBox linha = new HBox(12, campo, tipos);
         linha.setAlignment(Pos.CENTER_LEFT);
 
@@ -198,11 +225,11 @@ public final class FeedView extends ScrollPane {
 
         Async.run(() -> Ctx.api.listar(filtro, paginaPedida, TAMANHO_PAGINA), res -> {
             if (minhaGeracao != geracao) return;
-            if (paginaPedida == 0) lista.getChildren().clear();
+            if (paginaPedida == 0) lista.limpar();
             for (Dtos.Publicacao p : res.itens()) {
-                lista.getChildren().add(new PostCard(p, () -> carregar(true)));
+                lista.adicionar(new PostCard(p, () -> carregar(true)));
             }
-            if (lista.getChildren().isEmpty()) lista.getChildren().add(vazio());
+            if (lista.vazia()) lista.adicionar(vazio());
             contador.setText(res.total() == 1 ? "1 item encontrado" : res.total() + " itens encontrados");
             boolean temMais = res.pagina() + 1 < res.totalPaginas();
             maisBtn.setManaged(temMais);
@@ -222,5 +249,53 @@ public final class FeedView extends ScrollPane {
         v.setAlignment(Pos.CENTER);
         v.getStyleClass().add("empty");
         return v;
+    }
+
+    /** Publicações em 1, 2 ou 3 colunas (estilo "mural"): cada cartão novo entra na coluna seguinte, em rodízio. */
+    private static final class Grade extends HBox {
+        private final java.util.List<javafx.scene.Node> itens = new java.util.ArrayList<>();
+        private final java.util.List<VBox> cols = new java.util.ArrayList<>();
+        private int colunas = 1;
+
+        Grade() {
+            super(18);
+            setAlignment(Pos.TOP_LEFT);
+            redistribuir();
+        }
+
+        void limpar() {
+            itens.clear();
+            redistribuir();
+        }
+
+        boolean vazia() {
+            return itens.isEmpty();
+        }
+
+        void adicionar(javafx.scene.Node n) {
+            cols.get(itens.size() % colunas).getChildren().add(n);
+            itens.add(n);
+        }
+
+        void colunas(int n) {
+            if (n != colunas) {
+                colunas = n;
+                redistribuir();
+            }
+        }
+
+        private void redistribuir() {
+            cols.clear();
+            for (int i = 0; i < colunas; i++) {
+                VBox c = new VBox(18);
+                c.setMinWidth(0);
+                c.setPrefWidth(10);
+                c.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(c, Priority.ALWAYS);
+                cols.add(c);
+            }
+            for (int i = 0; i < itens.size(); i++) cols.get(i % colunas).getChildren().add(itens.get(i));
+            getChildren().setAll(cols);
+        }
     }
 }

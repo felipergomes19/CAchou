@@ -123,6 +123,43 @@ public final class Ui {
         return sp;
     }
 
+    /**
+     * Duas colunas lado a lado quando a página tem pelo menos {@code limite} px de largura; empilhadas abaixo disso.
+     * Acompanha o redimensionamento da janela.
+     */
+    public static StackPane duasColunas(ScrollPane pagina, double limite, Region esquerda, Region direita) {
+        HBox lado = new HBox(18);
+        VBox pilha = new VBox(18);
+        StackPane suporte = new StackPane();
+        for (Region r : new Region[]{esquerda, direita}) {
+            r.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(r, Priority.ALWAYS);
+            r.setPrefWidth(10);
+        }
+        lado.setFillHeight(false);
+        Runnable ajustar = () -> {
+            boolean largo = pagina.getWidth() >= limite;
+            lado.getChildren().clear();
+            pilha.getChildren().clear();
+            suporte.getChildren().clear();
+            if (largo) {
+                lado.getChildren().addAll(esquerda, direita);
+                suporte.getChildren().add(lado);
+            } else {
+                pilha.getChildren().addAll(esquerda, direita);
+                suporte.getChildren().add(pilha);
+            }
+        };
+        // ouvinte fraco: quando a página é redesenhada (perfil/ajustes), o ouvinte antigo some junto com ela
+        javafx.beans.value.ChangeListener<Number> ouvinte = (o, a, b) -> {
+            if ((a.doubleValue() >= limite) != (b.doubleValue() >= limite)) ajustar.run();
+        };
+        suporte.getProperties().put("ouvinte", ouvinte);
+        pagina.widthProperty().addListener(new javafx.beans.value.WeakChangeListener<>(ouvinte));
+        ajustar.run();
+        return suporte;
+    }
+
     public static VBox caixa(String titulo, String subtitulo) {
         VBox box = new VBox(12);
         box.getStyleClass().add("box");

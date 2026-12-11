@@ -3,7 +3,7 @@
     "name": "CAchou?",
     "slug": "cachou",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "cachou",
     "userInterfaceStyle": "automatic",
@@ -50,7 +50,8 @@
           "photosPermission": "O CAchou? precisa acessar suas fotos para você anexar a imagem do item ou escolher sua foto de perfil.",
           "cameraPermission": "O CAchou? precisa da câmera para você fotografar o item perdido ou achado."
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

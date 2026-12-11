@@ -183,7 +183,7 @@ public final class AuthView extends HBox {
         curso.setMaxWidth(Double.MAX_VALUE);
 
         ComboBox<Integer> ano = new ComboBox<>();
-        ano.getItems().addAll(1, 2, 3, 4);
+        ano.getItems().addAll(1, 2, 3);
         ano.setPromptText("Ano");
         ano.setConverter(new javafx.util.StringConverter<>() {
             @Override public String toString(Integer i) { return i == null ? "" : i + "º ano"; }

@@ -33,13 +33,13 @@ public class App extends Application {
         raiz = new StackPane();
         raiz.getStyleClass().add("app-root");
 
-        Scene cena = new Scene(new StackPane(raiz, toasts), 1100, 760);
+        Scene cena = new Scene(new StackPane(raiz, toasts), 1280, 800);
         // a raiz da cena precisa carregar a classe do tema para os diálogos/popups herdarem as cores
         ThemeManager.aplicar(cena.getRoot());
         cena.getStylesheets().add(Ctx.css());
 
         stage.setTitle("CAchou? — Etec Camargo Aranha");
-        stage.setMinWidth(860);
+        stage.setMinWidth(700);
         stage.setMinHeight(600);
         stage.setScene(cena);
 

@@ -1,0 +1,75 @@
+# Gera o instalador do desktop (Windows) e publica em GitHub > Releases.
+# Como usar: crie a variável de repositório ACHOU_API_URL (Settings > Secrets and variables > Actions > Variables)
+# e dispare em Actions > "Desktop" > Run workflow, ou envie uma tag:  git tag v1.0.0 && git push --tags
+name: Desktop
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão (ex.: 1.0.0)"
+        default: "1.0.0"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      API_URL: ${{ vars.ACHOU_API_URL }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ca-achou/ca-achou/client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Define versão
+        run: |
+          V="${{ github.event.inputs.versao }}"
+          if [ -z "$V" ]; then V="${GITHUB_REF_NAME#v}"; fi
+          echo "VERSAO=$V" >> "$GITHUB_ENV"
+
+      - name: Grava a URL da API no app
+        run: |
+          if [ -z "$API_URL" ]; then echo "Defina a variável ACHOU_API_URL no repositório"; exit 1; fi
+          printf 'api=%s\n' "$API_URL" > src/main/resources/config.properties
+
+      - name: Compila
+        run: mvn -B -DskipTests package
+
+      - name: Monta o app (jpackage)
+        run: |
+          rm -rf input dist && mkdir input dist
+          cp target/libs/*.jar input/
+          cp target/achou-client-*.jar input/
+          JAR=$(basename target/achou-client-*.jar)
+          jpackage --type app-image --name CAchou --app-version "$VERSAO" \
+            --input input --main-jar "$JAR" --main-class br.com.achou.desktop.Launcher \
+            --dest dist --vendor "CAchou" --description "CAchou? - Etec Camargo Aranha"
+
+      - name: Zip portátil
+        run: 7z a "CAchou-Windows-$VERSAO.zip" ./dist/CAchou
+
+      - name: Instalador .exe (opcional)
+        continue-on-error: true
+        run: |
+          jpackage --type exe --name CAchou --app-version "$VERSAO" \
+            --input input --main-jar "$(basename target/achou-client-*.jar)" --main-class br.com.achou.desktop.Launcher \
+            --dest dist --win-menu --win-shortcut --win-dir-chooser --vendor "CAchou"
+
+      - name: Publica na Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSAO }}
+          name: CAchou ${{ env.VERSAO }}
+          files: |
+            ca-achou/ca-achou/client/CAchou-Windows-*.zip
+            ca-achou/ca-achou/client/dist/*.exe

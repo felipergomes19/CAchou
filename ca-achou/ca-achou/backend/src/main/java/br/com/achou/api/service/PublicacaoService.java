@@ -19,14 +19,16 @@ public class PublicacaoService {
 
     private final PublicacaoRepository publicacoes;
     private final ComentarioRepository comentarios;
+    private final ConversaService conversas;
     private final UsuarioService usuarios;
     private final ArquivoService arquivos;
     private final Mapper mapper;
 
     public PublicacaoService(PublicacaoRepository publicacoes, ComentarioRepository comentarios,
-                             UsuarioService usuarios, ArquivoService arquivos, Mapper mapper) {
+                             ConversaService conversas, UsuarioService usuarios, ArquivoService arquivos, Mapper mapper) {
         this.publicacoes = publicacoes;
         this.comentarios = comentarios;
+        this.conversas = conversas;
         this.usuarios = usuarios;
         this.arquivos = arquivos;
         this.mapper = mapper;
@@ -122,6 +124,7 @@ public class PublicacaoService {
     public void excluir(Long usuarioId, Long id) {
         Publicacao p = daAutor(usuarioId, id);
         comentarios.apagarDaPublicacao(id);
+        conversas.apagarDaPublicacao(id);
         publicacoes.delete(p);
         arquivos.excluir(p.getFoto());
     }

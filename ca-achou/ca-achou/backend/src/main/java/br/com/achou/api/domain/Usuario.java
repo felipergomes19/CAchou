@@ -32,8 +32,11 @@ public class Usuario {
     @Column(nullable = false)
     private int ano;
 
-    /** Nulo apenas em contas criadas antes deste campo existir; cadastro e edição de perfil exigem o valor. */
-    @Enumerated(EnumType.STRING)
+    /**
+     * Nulo em contas criadas antes deste campo existir (ou que tinham o turno INTEGRAL, removido do projeto);
+     * cadastro e edição de perfil exigem o valor.
+     */
+    @Convert(converter = TurnoConverter.class)
     @Column(length = 10)
     private Turno turno;
 

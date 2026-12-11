@@ -122,11 +122,7 @@ public final class PostCard extends VBox {
             boolean achei = "achei".equalsIgnoreCase(p.tipo());
             Button claim = new Button(achei ? "É meu!" : "Eu vi!");
             claim.getStyleClass().addAll("btn-text", "btn-claim");
-            claim.setOnAction(e -> {
-                abrirComentarios();
-                preencher(achei ? "Olá! Acredito que esse item é meu. Como posso retirar com você?"
-                        : "Olá! Vi um item muito parecido, posso te ajudar!");
-            });
+            claim.setOnAction(e -> ChatHub.iniciarSobre(p)); // conversa privada com quem postou
             h.getChildren().add(claim);
         }
         return h;
@@ -174,18 +170,6 @@ public final class PostCard extends VBox {
 
     private TextField campoComentario;
 
-    private void preencher(String texto) {
-        if (campoComentario != null) {
-            campoComentario.setText(texto);
-            campoComentario.requestFocus();
-            campoComentario.end();
-        } else {
-            pendente = texto;
-        }
-    }
-
-    private String pendente;
-
     private void carregarComentarios(String manterTexto) {
         Async.run(() -> Ctx.api.comentarios(p.id()), lista -> montarComentarios(lista, manterTexto));
     }
@@ -208,10 +192,6 @@ public final class PostCard extends VBox {
         campoComentario = Ui.entrada("Escreva um comentário...");
         Ui.limitar(campoComentario, 200);
         if (manterTexto != null) campoComentario.setText(manterTexto);
-        if (pendente != null) {
-            campoComentario.setText(pendente);
-            pendente = null;
-        }
         Button enviar = Ui.botao("Enviar", "primary", null, null);
         enviar.getStyleClass().add("btn-small");
         Runnable acao = () -> {

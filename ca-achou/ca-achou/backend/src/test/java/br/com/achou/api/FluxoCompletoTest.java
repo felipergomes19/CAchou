@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -34,6 +35,7 @@ class FluxoCompletoTest {
 
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper om;
+    @Autowired JdbcTemplate jdbc;
     @MockitoBean EmailService email;
 
     private JsonNode chamar(HttpMethod m, String url, String token, Object corpo, int esperado) throws Exception {
@@ -131,18 +133,31 @@ class FluxoCompletoTest {
         invalido.put("turno", "MADRUGADA");
         chamar(HttpMethod.POST, "/api/auth/cadastro", null, invalido, 400);
 
+        // o turno Integral e o 4º ano foram removidos do projeto
+        var integral = new java.util.HashMap<>(base);
+        integral.put("turno", "INTEGRAL");
+        chamar(HttpMethod.POST, "/api/auth/cadastro", null, integral, 400);
+        var quartoAno = new java.util.HashMap<>(base);
+        quartoAno.put("turno", "MANHA");
+        quartoAno.put("ano", 4);
+        chamar(HttpMethod.POST, "/api/auth/cadastro", null, quartoAno, 400);
+
         // cadastro com turno devolve o turno e o rótulo
         var valido = new java.util.HashMap<>(base);
-        valido.put("turno", "INTEGRAL");
+        valido.put("turno", "MANHA");
         JsonNode cadastro = chamar(HttpMethod.POST, "/api/auth/cadastro", null, valido, 201);
         String token = cadastro.get("token").asText();
-        assertEquals("INTEGRAL", cadastro.get("usuario").get("turno").asText());
-        assertEquals("Integral", cadastro.get("usuario").get("turnoRotulo").asText());
+        assertEquals("MANHA", cadastro.get("usuario").get("turno").asText());
+        assertEquals("Manhã", cadastro.get("usuario").get("turnoRotulo").asText());
 
         // edição do perfil exige turno e persiste a troca
         Map<String, Object> perfil = Map.of("nome", "Caio", "sobrenome", "Souza", "email", "caio@exemplo.com",
                 "curso", "Desenvolvimento de Sistemas", "ano", 3);
         chamar(HttpMethod.PUT, "/api/me", token, perfil, 400);
+        var perfilQuartoAno = new java.util.HashMap<>(perfil);
+        perfilQuartoAno.put("turno", "NOITE");
+        perfilQuartoAno.put("ano", 4);
+        chamar(HttpMethod.PUT, "/api/me", token, perfilQuartoAno, 400);
 
         var comNoite = new java.util.HashMap<>(perfil);
         comNoite.put("turno", "NOITE");
@@ -150,6 +165,101 @@ class FluxoCompletoTest {
         JsonNode me = chamar(HttpMethod.GET, "/api/me", token, null, 200);
         assertEquals("NOITE", me.get("turno").asText());
         assertEquals("Noite", me.get("turnoRotulo").asText());
+    }
+
+    @Test
+    void contaAntigaComTurnoIntegralAindaEntra() throws Exception {
+        cadastrar("88881", "Gabi");
+        // simula uma conta criada antes da remoção do turno Integral
+        jdbc.update("update usuarios set turno = 'INTEGRAL' where rm = ?", "88881");
+
+        JsonNode login = chamar(HttpMethod.POST, "/api/auth/login", null, Map.of("rm", "88881", "senha", "segredo123"), 200);
+        assertTrue(login.get("usuario").get("turno").isNull());
+        String token = login.get("token").asText();
+
+        // ao salvar o perfil a pessoa escolhe um turno válido
+        Map<String, Object> perfil = Map.of("nome", "Gabi", "sobrenome", "Souza", "email", "gabi@exemplo.com",
+                "curso", "Desenvolvimento de Sistemas", "ano", 2, "turno", "TARDE");
+        assertEquals("TARDE", chamar(HttpMethod.PUT, "/api/me", token, perfil, 200).get("turno").asText());
+    }
+
+    @Test
+    void conversaEntreQuemPerdeuEQuemAchou() throws Exception {
+        String tokenDora = cadastrar("66001", "Dora");   // perdeu o item
+        String tokenEnzo = cadastrar("66002", "Enzo");   // achou o item
+        String tokenFabi = cadastrar("66003", "Fabi");   // de fora da conversa
+
+        long pub = chamar(HttpMethod.POST, "/api/publicacoes", tokenDora, Map.of(
+                "tipo", "PERDI", "titulo", "Garrafa azul", "categoria", "GARRAFAS_MARMITAS",
+                "local", "Cantina"), 201).get("id").asLong();
+
+        // não existe conversa ainda e ninguém tem mensagens novas
+        assertEquals(0, chamar(HttpMethod.GET, "/api/conversas", tokenEnzo, null, 200).size());
+        assertEquals(0, chamar(HttpMethod.GET, "/api/conversas/nao-lidas", tokenDora, null, 200).get("total").asInt());
+
+        // não dá para conversar consigo mesmo nem sobre publicação inexistente
+        chamar(HttpMethod.POST, "/api/conversas", tokenDora, Map.of("publicacaoId", pub), 400);
+        chamar(HttpMethod.POST, "/api/conversas", tokenEnzo, Map.of("publicacaoId", 999999), 404);
+        chamar(HttpMethod.POST, "/api/conversas", tokenEnzo, Map.of(), 400);
+
+        // Enzo abre a conversa com a primeira mensagem; abrir de novo reaproveita a mesma conversa
+        JsonNode conversa = chamar(HttpMethod.POST, "/api/conversas", tokenEnzo,
+                Map.of("publicacaoId", pub, "texto", "Achei sua garrafa na cantina!"), 200);
+        long cid = conversa.get("id").asLong();
+        assertEquals("Dora Souza", conversa.get("outro").get("nomeCompleto").asText());
+        assertFalse(conversa.get("outro").has("rm"));
+        assertFalse(conversa.get("publicacao").get("minha").asBoolean());
+        assertTrue(conversa.get("ultimaMinha").asBoolean());
+        assertEquals(cid, chamar(HttpMethod.POST, "/api/conversas", tokenEnzo, Map.of("publicacaoId", pub), 200).get("id").asLong());
+        assertEquals(1, chamar(HttpMethod.GET, "/api/conversas", tokenEnzo, null, 200).size());
+
+        // Dora vê a conversa na lista, com 1 mensagem não lida
+        JsonNode listaDora = chamar(HttpMethod.GET, "/api/conversas", tokenDora, null, 200);
+        assertEquals(1, listaDora.size());
+        assertEquals("Enzo Souza", listaDora.get(0).get("outro").get("nomeCompleto").asText());
+        assertTrue(listaDora.get(0).get("publicacao").get("minha").asBoolean());
+        assertEquals(1, listaDora.get(0).get("naoLidas").asInt());
+        assertEquals("Achei sua garrafa na cantina!", listaDora.get(0).get("ultimaMensagem").asText());
+        assertEquals(1, chamar(HttpMethod.GET, "/api/conversas/nao-lidas", tokenDora, null, 200).get("total").asInt());
+
+        // quem não participa não vê nem escreve
+        chamar(HttpMethod.GET, "/api/conversas/" + cid, tokenFabi, null, 403);
+        chamar(HttpMethod.GET, "/api/conversas/" + cid + "/mensagens", tokenFabi, null, 403);
+        chamar(HttpMethod.POST, "/api/conversas/" + cid + "/mensagens", tokenFabi, Map.of("texto", "oi"), 403);
+        chamar(HttpMethod.GET, "/api/conversas/999999", tokenDora, null, 404);
+        assertEquals(0, chamar(HttpMethod.GET, "/api/conversas", tokenFabi, null, 200).size());
+
+        // abrir as mensagens marca as recebidas como lidas
+        JsonNode msgs = chamar(HttpMethod.GET, "/api/conversas/" + cid + "/mensagens", tokenDora, null, 200);
+        assertEquals(1, msgs.size());
+        assertFalse(msgs.get(0).get("minha").asBoolean());
+        long primeira = msgs.get(0).get("id").asLong();
+        assertEquals(0, chamar(HttpMethod.GET, "/api/conversas/nao-lidas", tokenDora, null, 200).get("total").asInt());
+
+        // resposta da Dora; mensagem vazia ou longa demais é recusada
+        chamar(HttpMethod.POST, "/api/conversas/" + cid + "/mensagens", tokenDora, Map.of("texto", "   "), 400);
+        chamar(HttpMethod.POST, "/api/conversas/" + cid + "/mensagens", tokenDora, Map.of("texto", "x".repeat(501)), 400);
+        JsonNode resposta = chamar(HttpMethod.POST, "/api/conversas/" + cid + "/mensagens", tokenDora,
+                Map.of("texto", "  É minha sim! Onde você está?  "), 201);
+        assertEquals("É minha sim! Onde você está?", resposta.get("texto").asText());
+        assertTrue(resposta.get("minha").asBoolean());
+
+        // Enzo recebe só as mensagens novas (parâmetro "depois")
+        JsonNode novas = chamar(HttpMethod.GET, "/api/conversas/" + cid + "/mensagens?depois=" + primeira, tokenEnzo, null, 200);
+        assertEquals(1, novas.size());
+        assertEquals("É minha sim! Onde você está?", novas.get(0).get("texto").asText());
+        assertEquals(2, chamar(HttpMethod.GET, "/api/conversas/" + cid + "/mensagens", tokenEnzo, null, 200).size());
+        assertFalse(chamar(HttpMethod.GET, "/api/conversas/" + cid, tokenEnzo, null, 200).get("ultimaMinha").asBoolean());
+
+        // item devolvido: a conversa existente continua, mas ninguém novo consegue abrir outra
+        chamar(HttpMethod.PATCH, "/api/publicacoes/" + pub + "/devolvido", tokenDora, null, 200);
+        chamar(HttpMethod.POST, "/api/conversas/" + cid + "/mensagens", tokenEnzo, Map.of("texto", "Combinado!"), 201);
+        chamar(HttpMethod.POST, "/api/conversas", tokenFabi, Map.of("publicacaoId", pub), 400);
+
+        // excluir a publicação apaga a conversa e as mensagens
+        chamar(HttpMethod.DELETE, "/api/publicacoes/" + pub, tokenDora, null, 204);
+        chamar(HttpMethod.GET, "/api/conversas/" + cid, tokenEnzo, null, 404);
+        assertEquals(0, chamar(HttpMethod.GET, "/api/conversas", tokenDora, null, 200).size());
     }
 
     @Test

@@ -306,3 +306,61 @@
 
 .footer { -fx-text-fill: -mute; -fx-font-size: 12px; -fx-padding: 10 24 14 24; }
 .tooltip { -fx-background-color: -navy; -fx-text-fill: white; -fx-background-radius: 8; }
+
+/* ==========================================================
+   Chat, sino, barra lateral e layout largo
+   ========================================================== */
+
+/* selo de não lidas */
+.badge {
+    -fx-background-color: -red; -fx-background-radius: 999; -fx-text-fill: white;
+    -fx-font-size: 10.5px; -fx-font-weight: 900; -fx-padding: 1 6 1 6; -fx-min-width: 18; -fx-alignment: center;
+}
+.bell-btn { -fx-background-color: transparent; -fx-background-radius: 999; -fx-padding: 8; -fx-cursor: hand; }
+.bell-btn:hover { -fx-background-color: rgba(255,255,255,0.12); }
+
+/* lista de conversas / barra lateral */
+.mensagens { -fx-padding: 20 24 24 24; }
+.conv-row { -fx-padding: 9 10 9 10; -fx-background-radius: 14; -fx-cursor: hand; }
+.conv-row:hover { -fx-background-color: -chip; }
+.conv-row-ativa { -fx-background-color: -chip; }
+.conv-name { -fx-font-weight: 800; -fx-font-size: 13.5px; }
+.conv-previa-nova { -fx-font-weight: 800; -fx-text-fill: -ink; }
+.conv-tipo { -fx-font-weight: 900; -fx-font-size: 11px; }
+.conv-tipo-perdi { -fx-text-fill: -red; }
+.conv-tipo-achei { -fx-text-fill: -accent-text; }
+.chat-list-box { -fx-padding: 18; }
+.chat-thumb { -fx-background-color: -chip; -fx-background-radius: 10; }
+
+/* conversa aberta */
+.chat-area { -fx-alignment: center; }
+.chat-panel {
+    -fx-background-color: -card; -fx-background-radius: 20; -fx-border-color: -line; -fx-border-radius: 20;
+    -fx-effect: dropshadow(gaussian, rgba(27,48,87,0.06), 8, 0, 0, 2);
+}
+.chat-head {
+    -fx-background-color: -navy; -fx-padding: 14 16 14 16; -fx-background-radius: 20 20 0 0;
+}
+.chat-name { -fx-text-fill: white; -fx-font-weight: 800; -fx-font-size: 15px; }
+.chat-sub { -fx-text-fill: rgba(255,255,255,0.8); -fx-font-size: 12px; }
+.chat-item { -fx-background-color: rgba(255,255,255,0.12); -fx-background-radius: 12; -fx-padding: 6 10 6 6; }
+.chat-item-title { -fx-text-fill: white; -fx-font-weight: 800; -fx-font-size: 13px; }
+.chat-back { -fx-padding: 6 10 6 10; }
+.chat-list { -fx-background-color: transparent; }
+.chat-input { -fx-padding: 12 16 14 16; -fx-border-color: -line transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.chat-send { -fx-padding: 11 14 11 14; }
+.chat-notice {
+    -fx-background-color: -chip; -fx-background-radius: 10; -fx-padding: 8 12 8 12;
+    -fx-text-fill: -mute; -fx-font-size: 12.5px; -fx-font-weight: 700;
+}
+
+/* balões */
+.bubble { -fx-padding: 8 12 6 12; -fx-background-radius: 16; }
+.bubble-me { -fx-background-color: -navy; -fx-background-radius: 16 16 4 16; }
+.bubble-other { -fx-background-color: -field; -fx-border-color: -line; -fx-border-radius: 16 16 16 4; -fx-background-radius: 16 16 16 4; }
+.bubble-text { -fx-font-size: 14px; }
+.bubble-text-me { -fx-text-fill: white; }
+.bubble-text-other { -fx-text-fill: -ink; }
+.bubble-time { -fx-font-size: 10.5px; }
+.bubble-time-me { -fx-text-fill: rgba(255,255,255,0.7); }
+.bubble-time-other { -fx-text-fill: -mute; }

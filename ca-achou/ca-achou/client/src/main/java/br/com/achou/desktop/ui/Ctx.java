@@ -23,7 +23,7 @@ public final class Ctx {
 
     /** Endereço do backend: -CAchou.api=..., variável ACHOU_API ou preferência salva. */
     public static final String API_URL = System.getProperty("achou.api",
-            System.getenv().getOrDefault("ACHOU_API", Prefs.get("api", "http://localhost:8080")));
+            System.getenv().getOrDefault("ACHOU_API", Prefs.get("api", padraoEmbutido())));
 
     public static final ApiClient api = new ApiClient(API_URL);
     public static final ObjectProperty<Dtos.Usuario> usuario = new SimpleObjectProperty<>();
@@ -31,14 +31,31 @@ public final class Ctx {
     public static Stage stage;
     /** Chamado quando o usuário sai (ou a sessão expira): volta para a tela de login. */
     public static Runnable aoSair = () -> {};
-    /** Navega entre as páginas principais: "inicio", "perfil" ou "ajustes". */
+    /** Navega entre as páginas principais: "inicio", "mensagens", "perfil" ou "ajustes". */
     public static Consumer<String> irPara = pagina -> {};
+    /** Abre uma conversa na aba Mensagens: (id da conversa, texto sugerido para o campo ou null). */
+    public static java.util.function.BiConsumer<Long, String> abrirConversa = (id, sugestao) -> {};
     /** Recarrega o feed (após criar/alterar/excluir publicações ou mudar a foto). */
     public static Runnable atualizarFeed = () -> {};
 
     private static VBox areaToasts;
     private static List<Dtos.Categoria> categorias;
     private static final String CSS = Ctx.class.getResource("/css/achou.css").toExternalForm();
+
+    /** Endereço gravado no instalador (config.properties); localhost se o arquivo não existir. */
+    private static String padraoEmbutido() {
+        try (var in = Ctx.class.getResourceAsStream("/config.properties")) {
+            if (in != null) {
+                var props = new java.util.Properties();
+                props.load(in);
+                String v = props.getProperty("api", "").trim();
+                if (!v.isEmpty()) return v;
+            }
+        } catch (Exception ignorado) {
+            // sem config embutida: usa o padrão local
+        }
+        return "http://localhost:8080";
+    }
 
     private Ctx() {}
 
@@ -49,6 +66,7 @@ public final class Ctx {
     // ----------------- sessão -----------------
 
     public static void sair() {
+        ChatHub.parar();
         api.setToken(null);
         Prefs.remove("token");
         usuario.set(null);
