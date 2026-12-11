@@ -48,7 +48,6 @@ export default function Feed() {
 
   /** "Ver todos os perdidos" (barra lateral): aplica o filtro e volta ao topo da lista. */
   function verTodosOsPerdidos() {
-    mudar({ tipo: 'PERDI' });
     lista.current?.scrollToOffset({ offset: 0, animated: true });
   }
 
