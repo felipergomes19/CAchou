@@ -10,17 +10,16 @@
 export type Tipo = 'PERDI' | 'ACHEI';
 
 /** Turno do aluno. O código (MANHA...) é o que viaja na API; o rótulo é só para mostrar na tela. */
-export type Turno = 'MANHA' | 'TARDE' | 'NOITE' | 'INTEGRAL';
+export type Turno = 'MANHA' | 'TARDE' | 'NOITE';
 
 export const TURNOS: { codigo: Turno; rotulo: string }[] = [
   { codigo: 'MANHA', rotulo: 'Manhã' },
   { codigo: 'TARDE', rotulo: 'Tarde' },
   { codigo: 'NOITE', rotulo: 'Noite' },
-  { codigo: 'INTEGRAL', rotulo: 'Integral' },
 ];
 
-/** Anos que o aluno pode cursar (o backend aceita de 1 a 4). */
-export const ANOS = [1, 2, 3, 4];
+/** Anos que o aluno pode cursar (o backend aceita de 1 a 3). */
+export const ANOS = [1, 2, 3];
 
 // ---------------------------------------------------------------- pessoas
 
@@ -98,6 +97,45 @@ export interface Categoria {
   codigo: string;
   rotulo: string;
   subcategorias: string[];
+}
+
+// ---------------------------------------------------------------- conversas (chat)
+
+/** A publicação sobre a qual a conversa acontece (versão resumida). */
+export interface PublicacaoResumo {
+  id: number;
+  tipo: Tipo;
+  titulo: string;
+  fotoUrl: string | null;
+  devolvido: boolean;
+  /** true quando o anúncio é do usuário logado. */
+  minha: boolean;
+}
+
+/** Uma conversa entre duas pessoas sobre um item perdido/achado. */
+export interface Conversa {
+  id: number;
+  publicacao: PublicacaoResumo;
+  /** A OUTRA pessoa da conversa (nunca o próprio usuário). */
+  outro: Autor;
+  /** Prévia da última mensagem (até 120 caracteres) ou null se ainda não há mensagens. */
+  ultimaMensagem: string | null;
+  ultimaMinha: boolean;
+  atualizadoEm: string;
+  /** Mensagens do outro que o usuário ainda não leu. */
+  naoLidas: number;
+}
+
+export interface ChatMensagem {
+  id: number;
+  autorId: number;
+  texto: string;
+  criadoEm: string;
+  minha: boolean;
+}
+
+export interface NaoLidas {
+  total: number;
 }
 
 export interface Estatisticas {

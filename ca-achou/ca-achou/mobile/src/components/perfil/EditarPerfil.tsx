@@ -1,12 +1,12 @@
 /**
  * EditarPerfil — formulário para mudar nome, sobrenome, curso, ano, turno e e-mail.
- * O RM não muda. Contas antigas não têm turno: o campo começa vazio e a pessoa precisa escolher.
+ * O RM não muda. Contas antigas (sem turno ou com 4º ano) começam com o campo vazio e a pessoa precisa escolher.
  */
 import React, { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { atualizarFeed } from '@/lib/events';
 import { EMAIL_OK } from '@/lib/fmt';
-import type { Turno, Usuario } from '@/lib/types';
+import { ANOS, TURNOS, type Turno, type Usuario } from '@/lib/types';
 import { useAuth } from '@/state/Auth';
 import { useToast } from '@/state/Toast';
 import { Box } from '../Box';
@@ -23,8 +23,9 @@ export function EditarPerfil({ usuario }: { usuario: Usuario }) {
   const [sobrenome, setSobrenome] = useState(usuario.sobrenome);
   const [email, setEmail] = useState(usuario.email);
   const [curso, setCurso] = useState(usuario.curso);
-  const [ano, setAno] = useState<number | null>(usuario.ano);
-  const [turno, setTurno] = useState<Turno | null>(usuario.turno);
+  // Contas antigas (4º ano ou turno que não existe mais) começam sem seleção: a pessoa escolhe de novo.
+  const [ano, setAno] = useState<number | null>(ANOS.includes(usuario.ano) ? usuario.ano : null);
+  const [turno, setTurno] = useState<Turno | null>(TURNOS.some((t) => t.codigo === usuario.turno) ? usuario.turno : null);
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {

@@ -24,3 +24,14 @@ export const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** Deixa só os números do texto, com no máximo `max` dígitos (usado no RM e no código). */
 export const soDigitos = (texto: string, max: number) => texto.replace(/\D/g, '').slice(0, max);
+
+/** Horário de uma mensagem: "14:32" se for de hoje, senão "07/12 14:32". */
+export function horaMensagem(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const doisDigitos = (n: number) => String(n).padStart(2, '0');
+  const hora = `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`;
+  const hoje = new Date();
+  const ehHoje = d.getDate() === hoje.getDate() && d.getMonth() === hoje.getMonth() && d.getFullYear() === hoje.getFullYear();
+  return ehHoje ? hora : `${doisDigitos(d.getDate())}/${doisDigitos(d.getMonth() + 1)} ${hora}`;
+}

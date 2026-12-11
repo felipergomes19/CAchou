@@ -1,5 +1,6 @@
 /**
- * AVISOS (toasts) — a mensagenzinha que aparece por alguns segundos na parte de baixo da tela.
+ * AVISOS (toasts) — a mensagenzinha que aparece por alguns segundos na parte de baixo da tela
+ * (no celular, acima das abas; em telas grandes, perto da borda de baixo).
  *
  * Uso em qualquer tela:
  *   const { toast, erro } = useToast();
@@ -9,6 +10,7 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLayout } from '@/hooks/useLayout';
 import { ApiError } from '@/lib/api';
 import { FONTS } from '@/theme/colors';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -23,6 +25,7 @@ const ToastContext = createContext<ValorDoToast>({ toast: () => {}, erro: () => 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const { celular } = useLayout();
   const [aviso, setAviso] = useState<{ texto: string; ehErro: boolean } | null>(null);
   const [opacidade] = useState(() => new Animated.Value(0)); // 0 = invisível, 1 = visível
   const cronometro = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -50,7 +53,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ toast, erro }}>
       {children}
       {aviso && (
-        <Animated.View pointerEvents="none" style={[estilos.area, { bottom: insets.bottom + 90, opacity: opacidade }]}>
+        <Animated.View pointerEvents="none" style={[estilos.area, { bottom: celular ? insets.bottom + 90 : 32, opacity: opacidade }]}>
           <View
             style={[
               estilos.caixa,

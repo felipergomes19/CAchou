@@ -19,3 +19,20 @@ export function aoMudarFeed(funcao: () => void) {
 export function atualizarFeed() {
   inscritos.forEach((funcao) => funcao());
 }
+
+// ---------------------------------------------------------------- chat
+
+const inscritosDoChat = new Set<() => void>();
+
+/** As listas do chat (conversas, selo de não lidas) se inscrevem aqui. Devolve a função de cancelar. */
+export function aoMudarChat(funcao: () => void) {
+  inscritosDoChat.add(funcao);
+  return () => {
+    inscritosDoChat.delete(funcao);
+  };
+}
+
+/** Chame depois de ler ou enviar mensagens: as listas e o selo buscam os números de novo. */
+export function atualizarChat() {
+  inscritosDoChat.forEach((funcao) => funcao());
+}

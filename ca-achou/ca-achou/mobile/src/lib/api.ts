@@ -9,8 +9,8 @@
  */
 import { apiBase } from './config';
 import type {
-  AtualizarPerfil, AuthResponse, Cadastro, Categoria, Comentario, Estatisticas, Filtro, Mensagem,
-  NovaPublicacao, Pagina, Publicacao, Usuario,
+  AtualizarPerfil, AuthResponse, Cadastro, Categoria, ChatMensagem, Comentario, Conversa, Estatisticas, Filtro,
+  Mensagem, NaoLidas, NovaPublicacao, Pagina, Publicacao, Usuario,
 } from './types';
 
 /** Erro da API. `status` é o código HTTP (401, 404...) ou 0 quando nem chegou a falar com o servidor. */
@@ -175,4 +175,17 @@ export const api = {
   comentarios: (id: number) => chamar<Comentario[]>('GET', `/api/publicacoes/${id}/comentarios`),
   comentar: (id: number, texto: string) =>
     chamar<Comentario>('POST', `/api/publicacoes/${id}/comentarios`, { texto }),
+
+  // ---- conversas (chat entre quem perdeu e quem achou)
+  conversas: () => chamar<Conversa[]>('GET', '/api/conversas'),
+  /** Cria a conversa sobre uma publicação (ou devolve a que já existe). `texto` é opcional: vira a 1ª mensagem. */
+  iniciarConversa: (publicacaoId: number, texto?: string) =>
+    chamar<Conversa>('POST', '/api/conversas', texto ? { publicacaoId, texto } : { publicacaoId }),
+  conversa: (id: number) => chamar<Conversa>('GET', `/api/conversas/${id}`),
+  /** `depois` = id da última mensagem que já temos (o servidor devolve só as mais novas). Marca como lidas. */
+  mensagens: (id: number, depois?: number) =>
+    chamar<ChatMensagem[]>('GET', `/api/conversas/${id}/mensagens${depois ? `?depois=${depois}` : ''}`),
+  enviarMensagem: (id: number, texto: string) =>
+    chamar<ChatMensagem>('POST', `/api/conversas/${id}/mensagens`, { texto }),
+  naoLidas: () => chamar<NaoLidas>('GET', '/api/conversas/nao-lidas'),
 };

@@ -13,10 +13,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Button } from './Button';
 import { Txt } from './Txt';
 
-export function Comentarios({ postId, sugestao, aoComentar }: {
+export function Comentarios({ postId, aoComentar }: {
   postId: number;
-  /** Texto já escrito no campo (usado por "É meu!" / "Eu vi!"). */
-  sugestao?: string;
   /** Avisa o cartão que entrou mais um comentário (para atualizar o contador). */
   aoComentar: () => void;
 }) {
@@ -35,11 +33,6 @@ export function Comentarios({ postId, sugestao, aoComentar }: {
         setLista([]);
       });
   }, [postId, erro]);
-
-  // se o usuário tocar em "É meu!" com os comentários já abertos, preenche o campo
-  useEffect(() => {
-    if (sugestao) setTexto(sugestao);
-  }, [sugestao]);
 
   async function enviar() {
     const limpo = texto.trim();

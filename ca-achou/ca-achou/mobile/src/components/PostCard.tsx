@@ -4,11 +4,12 @@
  * Mostra: autor, etiqueta (PERDEU/ACHOU/DEVOLVIDO), foto, título, descrição, local e categoria.
  * Ações:
  *   - Comentários → abre/fecha a lista (componente Comentarios);
- *   - "É meu!" / "Eu vi!" → abre os comentários com uma mensagem pronta;
+ *   - "É meu!" / "Eu vi!" → abre uma conversa particular com quem publicou (o campo já vem com uma sugestão);
  *   - Devolvido e Excluir → só aparecem para o dono da publicação.
  */
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+import { useIniciarConversa } from '@/hooks/useIniciarConversa';
 import { api } from '@/lib/api';
 import { ago } from '@/lib/fmt';
 import type { Publicacao } from '@/lib/types';
@@ -43,7 +44,7 @@ export function PostCard({ post, aoMudar }: {
   const { toast, erro } = useToast();
   const [totalComentarios, setTotalComentarios] = useState(post.comentarios);
   const [comentariosAbertos, setComentariosAbertos] = useState(false);
-  const [sugestao, setSugestao] = useState('');
+  const { iniciar, iniciandoId } = useIniciarConversa();
 
   const achei = post.tipo === 'ACHEI';
 
@@ -55,16 +56,6 @@ export function PostCard({ post, aoMudar }: {
       : { texto: 'PERDEU', tipo: 'perdi' as const };
 
   const categoria = post.subcategoria ? `${post.categoriaRotulo} · ${post.subcategoria}` : post.categoriaRotulo;
-
-  /** "É meu!" (item achado) ou "Eu vi!" (item perdido): abre os comentários com uma mensagem pronta. */
-  function responder() {
-    setSugestao(
-      achei
-        ? 'Olá! Acredito que esse item é meu. Como posso retirar com você?'
-        : 'Olá! Vi um item muito parecido, posso te ajudar!',
-    );
-    setComentariosAbertos(true);
-  }
 
   async function marcarDevolvido() {
     try {
@@ -139,14 +130,13 @@ export function PostCard({ post, aoMudar }: {
         {post.minha && <Button tipo="danger" pequeno icone="trash-2" titulo="Excluir" onPress={confirmarExclusao} style={{ borderWidth: 0 }} />}
         <View style={{ flex: 1 }} />
         {!post.devolvido && !post.minha && (
-          <Button tipo="danger" pequeno style={{ borderWidth: 0 }} titulo={achei ? 'É meu!' : 'Eu vi!'} onPress={responder} />
+          <Button tipo="danger" pequeno style={{ borderWidth: 0 }} titulo={achei ? 'É meu!' : 'Eu vi!'} ocupado={iniciandoId === post.id} onPress={() => iniciar(post)} />
         )}
       </View>
 
       {comentariosAbertos && (
         <Comentarios
           postId={post.id}
-          sugestao={sugestao}
           aoComentar={() => setTotalComentarios((n) => n + 1)}
         />
       )}

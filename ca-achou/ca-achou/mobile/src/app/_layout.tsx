@@ -6,7 +6,7 @@
  *   2) os "provedores" (tema, avisos, login) envolvem o app inteiro;
  *   3) o "Portão" leva para o login (sem sessão) ou para o feed (com sessão).
  *
- * Telas do app (pastas/arquivos em src/app):  login · (tabs)/index, perfil, ajustes · publicar
+ * Telas do app (pastas/arquivos em src/app):  login · (tabs)/index, mensagens, perfil, ajustes · conversa/[id] · publicar
  */
 import { Archivo_800ExtraBold } from '@expo-google-fonts/archivo/800ExtraBold';
 import { Archivo_900Black_Italic } from '@expo-google-fonts/archivo/900Black_Italic';
@@ -53,6 +53,7 @@ function Portao({ fontesProntas }: { fontesProntas: boolean }) {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Screen name="login" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="conversa/[id]" />
         <Stack.Screen name="publicar" options={{ presentation: 'modal' }} />
       </Stack>
     </>

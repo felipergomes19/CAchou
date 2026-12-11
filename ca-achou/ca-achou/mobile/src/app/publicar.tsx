@@ -100,7 +100,7 @@ export default function Publicar() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.card }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 14 }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 24, gap: 14, width: '100%', maxWidth: 640, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
         <Txt style={{ fontFamily: FONTS.brand, fontSize: 24, color: c.red }}>Publicar novo item</Txt>
 
         <View style={{ flexDirection: 'row', gap: 10 }}>

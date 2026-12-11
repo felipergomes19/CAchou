@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Colunas } from '@/components/Colunas';
 import { CaixaConta } from '@/components/ajustes/CaixaConta';
 import { CaixaHistorico } from '@/components/ajustes/CaixaHistorico';
 import { CaixaSenha } from '@/components/ajustes/CaixaSenha';
@@ -19,10 +20,16 @@ export default function Ajustes() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 16 }} keyboardShouldPersistTaps="handled">
         <Txt v="title">Configurações</Txt>
-        <CaixaConta usuario={usuario} />
-        <CaixaTema />
-        <CaixaSenha />
-        <CaixaHistorico />
+        <Colunas
+          esquerda={
+            <>
+              <CaixaConta usuario={usuario} />
+              <CaixaTema />
+              <CaixaSenha />
+            </>
+          }
+          direita={<CaixaHistorico />}
+        />
       </ScrollView>
     </KeyboardAvoidingView>
   );
