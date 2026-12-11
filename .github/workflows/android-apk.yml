@@ -1,0 +1,37 @@
+name: Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release onde o APK será publicado (ex.: v1.0.0)"
+        default: "v1.0.0"
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_API_URL: https://achou-api.onrender.com
+    defaults:
+      run:
+        working-directory: ca-achou/ca-achou/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ca-achou/ca-achou/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install --clean
+      - working-directory: ca-achou/ca-achou/mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk "CAchou-${{ github.event.inputs.tag }}.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag }}
+          files: ca-achou/ca-achou/mobile/CAchou-*.apk
